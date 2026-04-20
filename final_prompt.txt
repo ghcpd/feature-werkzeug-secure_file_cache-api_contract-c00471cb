@@ -1,0 +1,48 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/werkzeug
+- Local repo: /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-opus-4.6_y8e36fja/repo  (read & edit files here)
+- Docker container: bugbash-bfe99965  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading to the latest dev version of Werkzeug, I noticed that files served through my application are no longer being cached by the browser at all. Previously, the browser would cache files and send conditional requests (getting 304 Not Modified back), which made page loads really fast. Now every single request re-downloads the full file, which is killing performance for my users.
+
+I'm serving static assets and user-uploaded files. My setup is a pretty standard WSGI app behind nginx. After the upgrade I noticed my nginx access logs showed way more 200 responses where I used to see 304s. When I looked at the response headers in Chrome DevTools, I noticed the Cache-Control header changed — it used to say something like "no-cache" which still allows the browser to store a copy and revalidate, but now it seems to be telling the browser not to store anything at all.
+
+This is a pretty big deal for us because we have users on slow connections downloading large PDF reports and image files. Before the upgrade, repeat visits would just validate the cached copy and get a 304. Now every visit triggers a full re-download.
+
+I'm not sure what caused this — maybe a dependency update changed some default? Or maybe there was a security policy change? I saw some recent commits mentioning security improvements but I can't tell if that's related.
+
+I'm running Python 3.10 on Ubuntu 22.04 with nginx as a reverse proxy. The issue happens both with and without nginx in front, so it's definitely coming from Werkzeug itself.
+
+Is this an intentional change? If so, is there a way to get back the old caching behavior? My downstream consumers rely on conditional caching working properly.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-bfe99965 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-opus-4.6_y8e36fja/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-bfe99965 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-opus-4.6_y8e36fja/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-opus-4.6_y8e36fja/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-bfe99965 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-opus-4.6_y8e36fja/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
