@@ -1,0 +1,954 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `d1a4a67e-e613-494d-bf76-43faaf857c2f`  
+> - **Started:** 4/20/2026, 7:38:34 AM  
+> - **Duration:** 1m 26s  
+> - **Exported:** 4/20/2026, 7:40:00 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_67aa3d10.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and the relevant repo context first so I can make the change cleanly in one pass.
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_67aa3d10.txt.**
+
+/tmp/prompt_67aa3d10.txt
+
+<details>
+<summary>49 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo  (read & edit files here)
+8. - Docker container: bugbash-fb400074  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest dev version of Werkzeug, I noticed that files served through my application are no longer being cached by the browser at all. Previously, the browser would cache files and send conditional requests (getting 304 Not Modified back), which made page loads really fast. Now every single request re-downloads the full file, which is killing performance for my users.
+12. 
+13. I'm serving static assets and user-uploaded files. My setup is a pretty standard WSGI app behind nginx. After the upgrade I noticed my nginx access logs showed way more 200 responses where I used to see 304s. When I looked at the response headers in Chrome DevTools, I noticed the Cache-Control header changed — it used to say something like "no-cache" which still allows the browser to store a copy and revalidate, but now it seems to be telling the browser not to store anything at all.
+14. 
+15. This is a pretty big deal for us because we have users on slow connections downloading large PDF reports and image files. Before the upgrade, repeat visits would just validate the cached copy and get a 304. Now every visit triggers a full re-download.
+16. 
+17. I'm not sure what caused this — maybe a dependency update changed some default? Or maybe there was a security policy change? I saw some recent commits mentioning security improvements but I can't tell if that's related.
+18. 
+19. I'm running Python 3.10 on Ubuntu 22.04 with nginx as a reverse proxy. The issue happens both with and without nginx in front, so it's definitely coming from Werkzeug itself.
+20. 
+21. Is this an intentional change? If so, is there a way to get back the old caching behavior? My downstream consumers rely on conditional caching working properly.
+22. 
+23. ## Setup (if needed)
+24. ```bash
+25. docker exec bugbash-fb400074 bash -c "cd /repo && pip install -e ."
+26. ```
+27. 
+28. ## Testing
+29. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo are immediately visible
+30. in the container. No sync step is needed.
+31. ```bash
+32. docker exec bugbash-fb400074 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs"
+33. ```
+34. 
+35. ## Workflow
+36. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo.
+37.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+38. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+39. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo.
+40. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+41.    docker exec bugbash-fb400074 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs"
+42. 5. **Iterate** until all tests pass.
+43. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo && git diff` to output the final patch.
+44. 
+45. IMPORTANT:
+46. - Only modify files necessary to fix the bug.
+47. - Do NOT refactor or change unrelated code.
+48. - Ensure ALL existing tests still pass.
+49.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/case_metadata.json.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/case_metadata.json
+
+```
+File too large to read at once (77.4 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue description; now I’m tracing the caching path in `send_file` and related helpers to find where the cache directive changed.
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_67aa3d10.txt.**
+
+/tmp/prompt_67aa3d10.txt (lines 1-220)
+
+<details>
+<summary>49 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo  (read & edit files here)
+8. - Docker container: bugbash-fb400074  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest dev version of Werkzeug, I noticed that files served through my application are no longer being cached by the browser at all. Previously, the browser would cache files and send conditional requests (getting 304 Not Modified back), which made page loads really fast. Now every single request re-downloads the full file, which is killing performance for my users.
+12. 
+13. I'm serving static assets and user-uploaded files. My setup is a pretty standard WSGI app behind nginx. After the upgrade I noticed my nginx access logs showed way more 200 responses where I used to see 304s. When I looked at the response headers in Chrome DevTools, I noticed the Cache-Control header changed — it used to say something like "no-cache" which still allows the browser to store a copy and revalidate, but now it seems to be telling the browser not to store anything at all.
+14. 
+15. This is a pretty big deal for us because we have users on slow connections downloading large PDF reports and image files. Before the upgrade, repeat visits would just validate the cached copy and get a 304. Now every visit triggers a full re-download.
+16. 
+17. I'm not sure what caused this — maybe a dependency update changed some default? Or maybe there was a security policy change? I saw some recent commits mentioning security improvements but I can't tell if that's related.
+18. 
+19. I'm running Python 3.10 on Ubuntu 22.04 with nginx as a reverse proxy. The issue happens both with and without nginx in front, so it's definitely coming from Werkzeug itself.
+20. 
+21. Is this an intentional change? If so, is there a way to get back the old caching behavior? My downstream consumers rely on conditional caching working properly.
+22. 
+23. ## Setup (if needed)
+24. ```bash
+25. docker exec bugbash-fb400074 bash -c "cd /repo && pip install -e ."
+26. ```
+27. 
+28. ## Testing
+29. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo are immediately visible
+30. in the container. No sync step is needed.
+31. ```bash
+32. docker exec bugbash-fb400074 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs"
+33. ```
+34. 
+35. ## Workflow
+36. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo.
+37.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+38. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+39. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo.
+40. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+41.    docker exec bugbash-fb400074 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs"
+42. 5. **Iterate** until all tests pass.
+43. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo && git diff` to output the final patch.
+44. 
+45. IMPORTANT:
+46. - Only modify files necessary to fix the bug.
+47. - Do NOT refactor or change unrelated code.
+48. - Ensure ALL existing tests still pass.
+49.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Cache-Control|no-cache|no-store|max_age|send_file|conditional",
+  "path": "/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>69 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/http.py:1217:    """Convenience method for conditional requests.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/http.py:1356:    max_age: timedelta | int | None = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/http.py:1378:    :param max_age: should be a number of seconds, or `None` (default) if
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/http.py:1395:    :param sync_expires: automatically set expires if max_age is defined
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/http.py:1438:    if isinstance(max_age, timedelta):
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/http.py:1439:        max_age = int(max_age.total_seconds())
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/http.py:1444:    elif max_age is not None and sync_expires:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/http.py:1445:        expires = http_date(datetime.now(tz=timezone.utc).timestamp() + max_age)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/http.py:1472:        ("Max-Age", max_age),
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:301:    called unconditionally on a URL, it may produce a redirect loop.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:330:def send_file(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:336:    conditional: bool = True,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:339:    max_age: None | (int | t.Callable[[str | None], int | None]) = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:373:    :param conditional: Enable conditional and range responses based on
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:380:    :param max_age: How long the client should cache the file, in
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:381:        seconds. If set, ``Cache-Control`` will be ``public``, otherwise
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:382:        it will be ``no-cache`` to prefer conditional caching.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:392:        ``send_file`` only sets a detected ``Content-Encoding`` if
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:404:        ``max_age`` replaces Flask's ``cache_timeout`` parameter.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:405:        ``conditional`` is enabled and ``max_age`` is not set by
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:432:        # Flask will pass app.root_path, allowing its send_file wrapper
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:513:    # Flask will pass app.get_send_file_max_age, allowing its send_file
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:515:    if callable(max_age):
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:516:        max_age = max_age(path)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:518:    if max_age is not None:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:519:        if max_age > 0:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:523:        rv.cache_control.max_age = max_age
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:524:        rv.expires = int(time() + max_age)  # type: ignore
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:532:    if conditional:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:534:            rv = rv.make_conditional(environ, accept_ranges=True, complete_length=size)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:555:    """Send a file from within a directory using :func:`send_file`.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:570:    :param kwargs: Arguments to pass to :func:`send_file`.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:588:    return send_file(path_str, environ, **kwargs)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/test.py:1376:    max_age: int | None
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/test.py:1437:            max_age=int(params["max-age"] or 0) if "max-age" in params else None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/test.py:1452:        return self.max_age == 0 or (
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/debug/__init__.py:28:from ..utils import send_file
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/debug/__init__.py:428:            return send_file(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/http.py:28:    """Convenience method for conditional requests.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/exceptions.py:642:    The server requires this request to be conditional, typically to prevent
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/exceptions.py:645:    each client to include a conditional header ("If-Match" or "If-Unmodified-
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/exceptions.py:653:        "This request is required to be conditional; try using"
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/request.py:417:        cache_control = self.headers.get("Cache-Control")
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/middleware/lint.py:234:    -   non-empty conditional responses
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/middleware/shared_data.py:263:                ("Cache-Control", f"max-age={timeout}, public"),
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/middleware/shared_data.py:273:            headers.append(("Cache-Control", "public"))
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/response.py:193:        max_age: timedelta | int | None = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/response.py:209:        :param max_age: should be a number of seconds, or `None` (default) if
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/response.py:235:                max_age=max_age,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/response.py:274:            max_age=0,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/response.py:528:        """The Cache-Control general-header field is used to specify
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/response.py:537:                self.headers["Cache-Control"] = cache_control.to_header()
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/response.py:777:    access_control_max_age = header_property(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py:57:    """Subclass of a dict that stores values for a Cache-Control header.  It
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py:77:        Setting int properties such as ``max_age`` will convert the
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py:85:    no_store: bool = cache_control_property("no-store", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py:86:    max_age: int | None = cache_control_property("max-age", None, int)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py:174:       ``max_age`` is ``None`` if present without a value, rather
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py:194:        Setting int properties such as ``max_age`` will convert the
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py:201:    no_cache: bool = cache_control_property("no-cache", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py:248:        Setting int properties such as ``max_age`` will convert the
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py:256:        "no-cache", True, None
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/wrappers/response.py:50:    :func:`~werkzeug.utils.send_file` helper should be used in that
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/wrappers/response.py:95:        checks. Use :func:`~werkzeug.utils.send_file` instead of setting
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/wrappers/response.py:165:        #: :func:`~werkzeug.utils.send_file` instead of setting this
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/wrappers/response.py:708:    def make_conditional(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/wrappers/response.py:714:        """Make the response conditional to the request.  This method works
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/wrappers/response.py:730:        Returns self so that you can do ``return resp.make_conditional(req)``
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/wrappers/response.py:734:                                   used to make the response conditional
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py (lines 330-550)
+
+<details>
+<summary>221 lines</summary>
+
+```
+330. def send_file(
+331.     path_or_file: os.PathLike[str] | str | t.IO[bytes],
+332.     environ: WSGIEnvironment,
+333.     mimetype: str | None = None,
+334.     as_attachment: bool = False,
+335.     download_name: str | None = None,
+336.     conditional: bool = True,
+337.     etag: bool | str = True,
+338.     last_modified: datetime | int | float | None = None,
+339.     max_age: None | (int | t.Callable[[str | None], int | None]) = None,
+340.     use_x_sendfile: bool = False,
+341.     response_class: type[Response] | None = None,
+342.     _root_path: os.PathLike[str] | str | None = None,
+343. ) -> Response:
+344.     """Send the contents of a file to the client.
+345. 
+346.     The first argument can be a file path or a file-like object. Paths
+347.     are preferred in most cases because Werkzeug can manage the file and
+348.     get extra information from the path. Passing a file-like object
+349.     requires that the file is opened in binary mode, and is mostly
+350.     useful when building a file in memory with :class:`io.BytesIO`.
+351. 
+352.     Never pass file paths provided by a user. The path is assumed to be
+353.     trusted, so a user could craft a path to access a file you didn't
+354.     intend. Use :func:`send_from_directory` to safely serve user-provided paths.
+355. 
+356.     If the WSGI server sets a ``file_wrapper`` in ``environ``, it is
+357.     used, otherwise Werkzeug's built-in wrapper is used. Alternatively,
+358.     if the HTTP server supports ``X-Sendfile``, ``use_x_sendfile=True``
+359.     will tell the server to send the given path, which is much more
+360.     efficient than reading it in Python.
+361. 
+362.     :param path_or_file: The path to the file to send, relative to the
+363.         current working directory if a relative path is given.
+364.         Alternatively, a file-like object opened in binary mode. Make
+365.         sure the file pointer is seeked to the start of the data.
+366.     :param environ: The WSGI environ for the current request.
+367.     :param mimetype: The MIME type to send for the file. If not
+368.         provided, it will try to detect it from the file name.
+369.     :param as_attachment: Indicate to a browser that it should offer to
+370.         save the file instead of displaying it.
+371.     :param download_name: The default name browsers will use when saving
+372.         the file. Defaults to the passed file name.
+373.     :param conditional: Enable conditional and range responses based on
+374.         request headers. Requires passing a file path and ``environ``.
+375.     :param etag: Calculate an ETag for the file, which requires passing
+376.         a file path. Can also be a string to use instead.
+377.     :param last_modified: The last modified time to send for the file,
+378.         in seconds. If not provided, it will try to detect it from the
+379.         file path.
+380.     :param max_age: How long the client should cache the file, in
+381.         seconds. If set, ``Cache-Control`` will be ``public``, otherwise
+382.         it will be ``no-cache`` to prefer conditional caching.
+383.     :param use_x_sendfile: Set the ``X-Sendfile`` header to let the
+384.         server to efficiently send the file. Requires support from the
+385.         HTTP server. Requires passing a file path.
+386.     :param response_class: Build the response using this class. Defaults
+387.         to :class:`~werkzeug.wrappers.Response`.
+388.     :param _root_path: Do not use. For internal use only. Use
+389.         :func:`send_from_directory` to safely send files under a path.
+390. 
+391.     .. versionchanged:: 2.0.2
+392.         ``send_file`` only sets a detected ``Content-Encoding`` if
+393.         ``as_attachment`` is disabled.
+394. 
+395.     .. versionadded:: 2.0
+396.         Adapted from Flask's implementation.
+397. 
+398.     .. versionchanged:: 2.0
+399.         ``download_name`` replaces Flask's ``attachment_filename``
+400.          parameter. If ``as_attachment=False``, it is passed with
+401.          ``Content-Disposition: inline`` instead.
+402. 
+403.     .. versionchanged:: 2.0
+404.         ``max_age`` replaces Flask's ``cache_timeout`` parameter.
+405.         ``conditional`` is enabled and ``max_age`` is not set by
+406.         default.
+407. 
+408.     .. versionchanged:: 2.0
+409.         ``etag`` replaces Flask's ``add_etags`` parameter. It can be a
+410.         string to use instead of generating one.
+411. 
+412.     .. versionchanged:: 2.0
+413.         If an encoding is returned when guessing ``mimetype`` from
+414.         ``download_name``, set the ``Content-Encoding`` header.
+415.     """
+416.     if response_class is None:
+417.         from .wrappers import Response
+418. 
+419.         response_class = Response
+420. 
+421.     path: str | None = None
+422.     file: t.IO[bytes] | None = None
+423.     size: int | None = None
+424.     mtime: float | None = None
+425.     headers = Headers()
+426. 
+427.     if isinstance(path_or_file, (os.PathLike, str)) or hasattr(
+428.         path_or_file, "__fspath__"
+429.     ):
+430.         path_or_file = t.cast("os.PathLike[str] | str", path_or_file)
+431. 
+432.         # Flask will pass app.root_path, allowing its send_file wrapper
+433.         # to not have to deal with paths.
+434.         if _root_path is not None:
+435.             path = os.path.join(_root_path, path_or_file)
+436.         else:
+437.             path = os.path.abspath(path_or_file)
+438. 
+439.         stat = os.stat(path)
+440.         size = stat.st_size
+441.         mtime = stat.st_mtime
+442.     else:
+443.         file = path_or_file
+444. 
+445.     if download_name is None and path is not None:
+446.         download_name = os.path.basename(path)
+447. 
+448.     if mimetype is None:
+449.         if download_name is None:
+450.             raise TypeError(
+451.                 "Unable to detect the MIME type because a file name is"
+452.                 " not available. Either set 'download_name', pass a"
+453.                 " path instead of a file, or set 'mimetype'."
+454.             )
+455. 
+456.         mimetype, encoding = mimetypes.guess_type(download_name)
+457. 
+458.         if mimetype is None:
+459.             mimetype = "application/octet-stream"
+460. 
+461.         # Don't send encoding for attachments, it causes browsers to
+462.         # save decompress tar.gz files.
+463.         if encoding is not None and not as_attachment:
+464.             headers.set("Content-Encoding", encoding)
+465. 
+466.     if download_name is not None:
+467.         try:
+468.             download_name.encode("ascii")
+469.         except UnicodeEncodeError:
+470.             simple = unicodedata.normalize("NFKD", download_name)
+471.             simple = simple.encode("ascii", "ignore").decode("ascii")
+472.             # safe = RFC 5987 attr-char
+473.             quoted = quote(download_name, safe="!#$&+-.^_`|~")
+474.             names = {"filename": simple, "filename*": f"UTF-8''{quoted}"}
+475.         else:
+476.             names = {"filename": download_name}
+477. 
+478.         value = "attachment" if as_attachment else "inline"
+479.         headers.set("Content-Disposition", value, **names)
+480.     elif as_attachment:
+481.         raise TypeError(
+482.             "No name provided for attachment. Either set"
+483.             " 'download_name' or pass a path instead of a file."
+484.         )
+485. 
+486.     if use_x_sendfile and path is not None:
+487.         headers["X-Sendfile"] = path
+488.         data = None
+489.     else:
+490.         if file is None:
+491.             file = open(path, "rb")  # type: ignore
+492.         elif isinstance(file, io.BytesIO):
+493.             size = file.getbuffer().nbytes
+494.         elif isinstance(file, io.TextIOBase):
+495.             raise ValueError("Files must be opened in binary mode or use BytesIO.")
+496. 
+497.         data = wrap_file(environ, file)
+498. 
+499.     rv = response_class(
+500.         data, mimetype=mimetype, headers=headers, direct_passthrough=True
+501.     )
+502. 
+503.     if size is not None:
+504.         rv.content_length = size
+505. 
+506.     if last_modified is not None:
+507.         rv.last_modified = last_modified  # type: ignore
+508.     elif mtime is not None:
+509.         rv.last_modified = mtime  # type: ignore
+510. 
+511.     rv.cache_control.no_store = True
+512. 
+513.     # Flask will pass app.get_send_file_max_age, allowing its send_file
+514.     # wrapper to not have to deal with paths.
+515.     if callable(max_age):
+516.         max_age = max_age(path)
+517. 
+518.     if max_age is not None:
+519.         if max_age > 0:
+520.             rv.cache_control.no_store = None
+521.             rv.cache_control.public = True
+522. 
+523.         rv.cache_control.max_age = max_age
+524.         rv.expires = int(time() + max_age)  # type: ignore
+525. 
+526.     if isinstance(etag, str):
+527.         rv.set_etag(etag)
+528.     elif etag and path is not None:
+529.         check = adler32(path.encode()) & 0xFFFFFFFF
+530.         rv.set_etag(f"{mtime}-{size}-{check}")
+531. 
+532.     if conditional:
+533.         try:
+534.             rv = rv.make_conditional(environ, accept_ranges=True, complete_length=size)
+535.         except RequestedRangeNotSatisfiable:
+536.             if file is not None:
+537.                 file.close()
+538. 
+539.             raise
+540. 
+541.         # Some x-sendfile implementations incorrectly ignore the 304
+542.         # status code and send the file anyway.
+543.         if rv.status_code == 304:
+544.             rv.headers.pop("x-sendfile", None)
+545. 
+546.     return rv
+547. 
+548. 
+549. def send_from_directory(
+550.     directory: os.PathLike[str] | str,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/response.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/sansio/response.py (lines 250-310)
+
+<details>
+<summary>61 lines</summary>
+
+```
+250.         path: str | None = "/",
+251.         domain: str | None = None,
+252.         secure: bool = False,
+253.         httponly: bool = False,
+254.         samesite: str | None = None,
+255.         partitioned: bool = False,
+256.     ) -> None:
+257.         """Delete a cookie.  Fails silently if key doesn't exist.
+258. 
+259.         :param key: the key (name) of the cookie to be deleted.
+260.         :param path: if the cookie that should be deleted was limited to a
+261.                      path, the path has to be defined here.
+262.         :param domain: if the cookie that should be deleted was limited to a
+263.                        domain, that domain has to be defined here.
+264.         :param secure: If ``True``, the cookie will only be available
+265.             via HTTPS.
+266.         :param httponly: Disallow JavaScript access to the cookie.
+267.         :param samesite: Limit the scope of the cookie to only be
+268.             attached to requests that are "same-site".
+269.         :param partitioned: If ``True``, the cookie will be partitioned.
+270.         """
+271.         self.set_cookie(
+272.             key,
+273.             expires=0,
+274.             max_age=0,
+275.             path=path,
+276.             domain=domain,
+277.             secure=secure,
+278.             httponly=httponly,
+279.             samesite=samesite,
+280.             partitioned=partitioned,
+281.         )
+282. 
+283.     @property
+284.     def is_json(self) -> bool:
+285.         """Check if the mimetype indicates JSON data, either
+286.         :mimetype:`application/json` or :mimetype:`application/*+json`.
+287.         """
+288.         mt = self.mimetype
+289.         return mt is not None and (
+290.             mt == "application/json"
+291.             or mt.startswith("application/")
+292.             and mt.endswith("+json")
+293.         )
+294. 
+295.     # Common Descriptors
+296. 
+297.     @property
+298.     def mimetype(self) -> str | None:
+299.         """The mimetype (content type without charset etc.)"""
+300.         ct = self.headers.get("content-type")
+301. 
+302.         if ct:
+303.             return ct.split(";")[0].strip()
+304.         else:
+305.             return None
+306. 
+307.     @mimetype.setter
+308.     def mimetype(self, value: str) -> None:
+309.         self.headers["Content-Type"] = get_content_type(value, "utf-8")
+310.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py (lines 230-290)
+
+<details>
+<summary>45 lines</summary>
+
+```
+230.         ``"*"``.
+231. 
+232.     .. versionchanged:: 3.1
+233.         ``private`` is ``True`` if present without a value, rather than
+234.         ``"*"``.
+235. 
+236.     .. versionchanged:: 3.1
+237.        ``no_transform`` is a boolean. Previously it was mistakenly
+238.        always ``None``.
+239. 
+240.     .. versionchanged:: 3.1
+241.         Added the ``must_understand``, ``stale_while_revalidate``, and
+242.         ``stale_if_error`` properties.
+243. 
+244.     .. versionchanged:: 2.1.1
+245.         ``s_maxage`` converts the value to an int.
+246. 
+247.     .. versionchanged:: 2.1
+248.         Setting int properties such as ``max_age`` will convert the
+249.         value to an int.
+250. 
+251.     .. versionadded:: 0.5
+252.        Request-only properties are not present on this response class.
+253.     """
+254. 
+255.     no_cache: str | t.Literal[True] | None = cache_control_property(
+256.         "no-cache", True, None
+257.     )
+258.     public: bool = cache_control_property("public", None, bool)
+259.     private: str | t.Literal[True] | None = cache_control_property(
+260.         "private", True, None
+261.     )
+262.     must_revalidate: bool = cache_control_property("must-revalidate", None, bool)
+263.     proxy_revalidate: bool = cache_control_property("proxy-revalidate", None, bool)
+264.     s_maxage: int | None = cache_control_property("s-maxage", None, int)
+265.     immutable: bool = cache_control_property("immutable", None, bool)
+266.     must_understand: bool = cache_control_property("must-understand", None, bool)
+267.     stale_while_revalidate: int | None = cache_control_property(
+268.         "stale-while-revalidate", None, int
+269.     )
+270. 
+271. 
+272. # circular dependencies
+273. from .. import http  # noqa: E402
+274.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### 💬 Copilot
+
+I found the likely regression: `send_file` now unconditionally sets `Cache-Control: no-store`, which prevents browsers from retaining a copy to revalidate. I’m checking surrounding behavior to make sure the fix restores conditional caching without undoing intentional max-age handling.
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "cache_control\\.no_store = True|cache_control\\.no_cache|no-store",
+  "path": "/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py:511:    rv.cache_control.no_store = True
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/datastructures/cache_control.py:85:    no_store: bool = cache_control_property("no-store", None, bool)
+```
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "versionchanged:: 3\\.|security|send_file",
+  "path": "/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>20 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:119:    ``pin_security=False``. :issue:`3075`
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:809:-   ``send_file`` only sets a detected ``Content-Encoding`` if
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:821:    instead of ``None`` to be compatible with modern browser security.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:844:-   Fix type annotation for ``send_file`` ``max_age`` callable. Don't
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:930:-   Add ``send_file`` function to generate a response that serves a
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:935:-   ``send_file`` takes ``download_name``, which is passed even if
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:939:-   ``send_file`` sets ``conditional=True`` and ``max_age=None`` by
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:945:-   ``send_file`` can be called with ``etag="string"`` to set a custom
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:948:-   ``send_file`` sets the ``Content-Encoding`` header if an encoding is
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:1115:    `Response.content_security_policy` data structure. :pr:`1617`
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:1140:-   The debugger security pin is unique in containers managed by Podman.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:1173:    Flask's ``send_file()``. :issue:`1689`
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:1278:-   When running the development server in Docker, the debugger security
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:1367:-   Clean up ``werkzeug.security`` module, remove outdated hashlib
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:1369:-   In :func:`~security.generate_password_hash`, PBKDF2 uses 150000
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:1774:- Fix a security issue that allows XSS on the Werkzeug debugger. See ``#1001``.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:2171:- The :func:`werkzeug.security.generate_password_hash` and
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:2195:- Added pbkdf2 support for the security module.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:2452:- Added :func:`werkzeug.security.safe_join`.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/CHANGES.rst:2737:- fixed a security problem with `werkzeug.contrib.SecureCookie`.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `bash`
+
+**Run targeted send_file tests in container**
+
+$ docker exec bugbash-fb400074 bash -lc 'cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs'
+
+<details>
+<summary>22 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_send_file.py::test_max_age[0-False] FAILED
+
+=================================== FAILURES ===================================
+____________________________ test_max_age[0-False] _____________________________
+
+value = 0, public = False
+
+    @pytest.mark.parametrize(("value", "public"), [(0, False), (60, True)])
+    def test_max_age(value, public):
+        with send_file(txt_path, environ, max_age=value) as rv:
+>           assert ("no-cache" in rv.headers["Cache-Control"]) != public
+E           AssertionError: assert ('no-cache' in 'no-store, max-age=0') != False
+
+tests/test_send_file.py:140: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_send_file.py::test_max_age[0-False] - AssertionError: asser...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.19s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### 💬 Copilot
+
+The failure matches the regression exactly: `max_age=0` now emits `no-store` instead of `no-cache`. I’m making the code match the documented behavior again, preserving `public` only for positive cache lifetimes.
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py\n@@\n-    rv.cache_control.no_store = True\n+    rv.cache_control.no_cache = True\n@@\n     if max_age is not None:\n         if max_age > 0:\n-            rv.cache_control.no_store = None\n+            rv.cache_control.no_cache = None\n             rv.cache_control.public = True\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo/src/werkzeug/utils.py
+```
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full send_file tests in container**
+
+$ docker exec bugbash-fb400074 bash -lc 'cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs && python3 -m pytest tests/test_send_file.py -q'
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_send_file.py::test_max_age[0-False] PASSED
+tests/test_send_file.py::test_no_cache_conditional_default PASSED
+
+============================== 2 passed in 0.05s ===============================
+................................                                         [100%]
+32 passed in 0.08s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### 💬 Copilot
+
+The fix is in and the `send_file` cache behavior is back to conditional caching semantics. I’m grabbing the final patch now.
+
+---
+
+<sub>⏱️ 1m 17s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_gpt-5.4_jgzm10h0/repo && git --no-pager diff
+
+<details>
+<summary>19 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/utils.py b/src/werkzeug/utils.py
+index 15eb23d..a38f1fb 100644
+--- a/src/werkzeug/utils.py
++++ b/src/werkzeug/utils.py
+@@ -508,7 +508,7 @@ def send_file(
+     elif mtime is not None:
+         rv.last_modified = mtime  # type: ignore
+ 
+-    rv.cache_control.no_store = True
++    rv.cache_control.no_cache = True
+ 
+     # Flask will pass app.get_send_file_max_age, allowing its send_file
+     # wrapper to not have to deal with paths.
+@@ -517,7 +517,7 @@ def send_file(
+ 
+     if max_age is not None:
+         if max_age > 0:
+-            rv.cache_control.no_store = None
++            rv.cache_control.no_cache = None
+             rv.cache_control.public = True
+ 
+         rv.cache_control.max_age = max_age
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 26s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `send_file`: it now defaults back to **`Cache-Control: no-cache`** instead of **`no-store`**, so browsers can keep a local copy and revalidate with conditional requests. Positive `max_age` values still switch to `public`, but `max_age=0` and the default path now preserve conditional caching as documented.
+
+**Patch**
+```diff
+diff --git a/src/werkzeug/utils.py b/src/werkzeug/utils.py
+index 15eb23d..a38f1fb 100644
+--- a/src/werkzeug/utils.py
++++ b/src/werkzeug/utils.py
+@@ -508,7 +508,7 @@ def send_file(
+     elif mtime is not None:
+         rv.last_modified = mtime  # type: ignore
+ 
+-    rv.cache_control.no_store = True
++    rv.cache_control.no_cache = True
+ 
+     # Flask will pass app.get_send_file_max_age, allowing its send_file
+     # wrapper to not have to deal with paths.
+@@ -517,7 +517,7 @@ def send_file(
+ 
+     if max_age is not None:
+         if max_age \> 0:
+-            rv.cache_control.no_store = None
++            rv.cache_control.no_cache = None
+             rv.cache_control.public = True
+ 
+         rv.cache_control.max_age = max_age
+```
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
