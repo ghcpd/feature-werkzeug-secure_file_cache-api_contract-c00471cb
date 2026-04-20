@@ -1,0 +1,591 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `9415b536-af5f-4e4e-abb0-43627e128970`  
+> - **Started:** 4/20/2026, 7:38:34 AM  
+> - **Duration:** 1m 39s  
+> - **Exported:** 4/20/2026, 7:40:13 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_7e8f74ee.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_7e8f74ee.txt.**
+
+/tmp/prompt_7e8f74ee.txt
+
+<details>
+<summary>49 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo  (read & edit files here)
+8. - Docker container: bugbash-de74f002  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest dev version of Werkzeug, I noticed that files served through my application are no longer being cached by the browser at all. Previously, the browser would cache files and send conditional requests (getting 304 Not Modified back), which made page loads really fast. Now every single request re-downloads the full file, which is killing performance for my users.
+12. 
+13. I'm serving static assets and user-uploaded files. My setup is a pretty standard WSGI app behind nginx. After the upgrade I noticed my nginx access logs showed way more 200 responses where I used to see 304s. When I looked at the response headers in Chrome DevTools, I noticed the Cache-Control header changed — it used to say something like "no-cache" which still allows the browser to store a copy and revalidate, but now it seems to be telling the browser not to store anything at all.
+14. 
+15. This is a pretty big deal for us because we have users on slow connections downloading large PDF reports and image files. Before the upgrade, repeat visits would just validate the cached copy and get a 304. Now every visit triggers a full re-download.
+16. 
+17. I'm not sure what caused this — maybe a dependency update changed some default? Or maybe there was a security policy change? I saw some recent commits mentioning security improvements but I can't tell if that's related.
+18. 
+19. I'm running Python 3.10 on Ubuntu 22.04 with nginx as a reverse proxy. The issue happens both with and without nginx in front, so it's definitely coming from Werkzeug itself.
+20. 
+21. Is this an intentional change? If so, is there a way to get back the old caching behavior? My downstream consumers rely on conditional caching working properly.
+22. 
+23. ## Setup (if needed)
+24. ```bash
+25. docker exec bugbash-de74f002 bash -c "cd /repo && pip install -e ."
+26. ```
+27. 
+28. ## Testing
+29. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo are immediately visible
+30. in the container. No sync step is needed.
+31. ```bash
+32. docker exec bugbash-de74f002 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs"
+33. ```
+34. 
+35. ## Workflow
+36. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo.
+37.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+38. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+39. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo.
+40. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+41.    docker exec bugbash-de74f002 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs"
+42. 5. **Iterate** until all tests pass.
+43. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo && git diff` to output the final patch.
+44. 
+45. IMPORTANT:
+46. - Only modify files necessary to fix the bug.
+47. - Do NOT refactor or change unrelated code.
+48. - Ensure ALL existing tests still pass.
+49.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo**
+
+"src/**/*.py" in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo
+
+<details>
+<summary>52 matches</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/urls.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/cache_control.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/headers.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/range.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/file_storage.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/accept.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/auth.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/etag.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/__init__.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/structures.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/csp.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/datastructures/mixins.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/wrappers/request.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/wrappers/__init__.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/wrappers/response.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/testapp.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/user_agent.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/_internal.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/multipart.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/http.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/utils.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/request.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/__init__.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/local.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/exceptions.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/formparser.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/wsgi.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/__init__.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/debug/console.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/debug/__init__.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/debug/repr.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/debug/tbtools.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/routing/rules.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/routing/matcher.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/routing/converters.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/routing/__init__.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/routing/map.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/routing/exceptions.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/_reloader.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/serving.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/security.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/test.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/http.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/middleware/profiler.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/middleware/http_proxy.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/middleware/__init__.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/middleware/lint.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/middleware/dispatcher.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/middleware/shared_data.py
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/middleware/proxy_fix.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py**
+
+"max_age|no.cache|no.store|cache.control" (/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py)
+
+<details>
+<summary>16 matches</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:339:    max_age: None | (int | t.Callable[[str | None], int | None]) = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:380:    :param max_age: How long the client should cache the file, in
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:381:        seconds. If set, ``Cache-Control`` will be ``public``, otherwise
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:382:        it will be ``no-cache`` to prefer conditional caching.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:404:        ``max_age`` replaces Flask's ``cache_timeout`` parameter.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:405:        ``conditional`` is enabled and ``max_age`` is not set by
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:511:    rv.cache_control.no_store = True
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:513:    # Flask will pass app.get_send_file_max_age, allowing its send_file
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:515:    if callable(max_age):
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:516:        max_age = max_age(path)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:518:    if max_age is not None:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:519:        if max_age > 0:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:520:            rv.cache_control.no_store = None
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:521:            rv.cache_control.public = True
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:523:        rv.cache_control.max_age = max_age
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py:524:        rv.expires = int(time() + max_age)  # type: ignore
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py**
+
+"max_age|no.cache|no.store|cache.control" (/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py)
+
+<details>
+<summary>16 matches</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:25:from ..http import parse_cache_control_header
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:37:    from ..datastructures.cache_control import _CacheControl
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:193:        max_age: timedelta | int | None = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:209:        :param max_age: should be a number of seconds, or `None` (default) if
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:235:                max_age=max_age,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:274:            max_age=0,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:527:    def cache_control(self) -> ResponseCacheControl:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:528:        """The Cache-Control general-header field is used to specify
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:533:        def on_update(cache_control: _CacheControl) -> None:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:534:            if not cache_control and "cache-control" in self.headers:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:535:                del self.headers["cache-control"]
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:536:            elif cache_control:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:537:                self.headers["Cache-Control"] = cache_control.to_header()
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:539:        return parse_cache_control_header(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:540:            self.headers.get("cache-control"), on_update, ResponseCacheControl
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/sansio/response.py:777:    access_control_max_age = header_property(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py (lines 490-540)
+
+<details>
+<summary>51 lines</summary>
+
+```
+490.         if file is None:
+491.             file = open(path, "rb")  # type: ignore
+492.         elif isinstance(file, io.BytesIO):
+493.             size = file.getbuffer().nbytes
+494.         elif isinstance(file, io.TextIOBase):
+495.             raise ValueError("Files must be opened in binary mode or use BytesIO.")
+496. 
+497.         data = wrap_file(environ, file)
+498. 
+499.     rv = response_class(
+500.         data, mimetype=mimetype, headers=headers, direct_passthrough=True
+501.     )
+502. 
+503.     if size is not None:
+504.         rv.content_length = size
+505. 
+506.     if last_modified is not None:
+507.         rv.last_modified = last_modified  # type: ignore
+508.     elif mtime is not None:
+509.         rv.last_modified = mtime  # type: ignore
+510. 
+511.     rv.cache_control.no_store = True
+512. 
+513.     # Flask will pass app.get_send_file_max_age, allowing its send_file
+514.     # wrapper to not have to deal with paths.
+515.     if callable(max_age):
+516.         max_age = max_age(path)
+517. 
+518.     if max_age is not None:
+519.         if max_age > 0:
+520.             rv.cache_control.no_store = None
+521.             rv.cache_control.public = True
+522. 
+523.         rv.cache_control.max_age = max_age
+524.         rv.expires = int(time() + max_age)  # type: ignore
+525. 
+526.     if isinstance(etag, str):
+527.         rv.set_etag(etag)
+528.     elif etag and path is not None:
+529.         check = adler32(path.encode()) & 0xFFFFFFFF
+530.         rv.set_etag(f"{mtime}-{size}-{check}")
+531. 
+532.     if conditional:
+533.         try:
+534.             rv = rv.make_conditional(environ, accept_ranges=True, complete_length=size)
+535.         except RequestedRangeNotSatisfiable:
+536.             if file is not None:
+537.                 file.close()
+538. 
+539.             raise
+540.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### 💬 Copilot
+
+Now I can see the bug. Line 511 unconditionally sets `no_store = True`, but the intended default should be `no_cache = True` (which allows conditional caching / 304 responses). `no-store` tells browsers not to store anything at all, while `no-cache` allows storing but requires revalidation.
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py (lines 375-410)
+
+<details>
+<summary>36 lines</summary>
+
+```
+375.     :param etag: Calculate an ETag for the file, which requires passing
+376.         a file path. Can also be a string to use instead.
+377.     :param last_modified: The last modified time to send for the file,
+378.         in seconds. If not provided, it will try to detect it from the
+379.         file path.
+380.     :param max_age: How long the client should cache the file, in
+381.         seconds. If set, ``Cache-Control`` will be ``public``, otherwise
+382.         it will be ``no-cache`` to prefer conditional caching.
+383.     :param use_x_sendfile: Set the ``X-Sendfile`` header to let the
+384.         server to efficiently send the file. Requires support from the
+385.         HTTP server. Requires passing a file path.
+386.     :param response_class: Build the response using this class. Defaults
+387.         to :class:`~werkzeug.wrappers.Response`.
+388.     :param _root_path: Do not use. For internal use only. Use
+389.         :func:`send_from_directory` to safely send files under a path.
+390. 
+391.     .. versionchanged:: 2.0.2
+392.         ``send_file`` only sets a detected ``Content-Encoding`` if
+393.         ``as_attachment`` is disabled.
+394. 
+395.     .. versionadded:: 2.0
+396.         Adapted from Flask's implementation.
+397. 
+398.     .. versionchanged:: 2.0
+399.         ``download_name`` replaces Flask's ``attachment_filename``
+400.          parameter. If ``as_attachment=False``, it is passed with
+401.          ``Content-Disposition: inline`` instead.
+402. 
+403.     .. versionchanged:: 2.0
+404.         ``max_age`` replaces Flask's ``cache_timeout`` parameter.
+405.         ``conditional`` is enabled and ``max_age`` is not set by
+406.         default.
+407. 
+408.     .. versionchanged:: 2.0
+409.         ``etag`` replaces Flask's ``add_etags`` parameter. It can be a
+410.         string to use instead of generating one.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### 💬 Copilot
+
+The bug is clear. The fix:
+1. Change default from `no_store = True` to `no_cache = True` 
+2. When `max_age` is provided (any non-None value), clear `no_cache` and set max_age
+3. When `max_age \> 0`, also set `public`
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py
+
+```
+File /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### ✅ `bash`
+
+**Run the failing tests**
+
+$ docker exec bugbash-de74f002 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs 2>&1"
+
+<details>
+<summary>22 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_send_file.py::test_max_age[0-False] FAILED
+
+=================================== FAILURES ===================================
+____________________________ test_max_age[0-False] _____________________________
+
+value = 0, public = False
+
+    @pytest.mark.parametrize(("value", "public"), [(0, False), (60, True)])
+    def test_max_age(value, public):
+        with send_file(txt_path, environ, max_age=value) as rv:
+>           assert ("no-cache" in rv.headers["Cache-Control"]) != public
+E           AssertionError: assert ('no-cache' in 'max-age=0') != False
+
+tests/test_send_file.py:140: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_send_file.py::test_max_age[0-False] - AssertionError: asser...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.17s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 18s</sub>
+
+### 💬 Copilot
+
+The test expects `no-cache` to be in Cache-Control when `max_age=0`. So `no_cache` should only be cleared when `max_age \> 0`.
+
+---
+
+<sub>⏱️ 1m 18s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py
+
+```
+File /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo/src/werkzeug/utils.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### ✅ `bash`
+
+**Run the failing tests again**
+
+$ docker exec bugbash-de74f002 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs 2>&1"
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_send_file.py::test_max_age[0-False] PASSED
+tests/test_send_file.py::test_no_cache_conditional_default PASSED
+
+============================== 2 passed in 0.06s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 28s</sub>
+
+### 💬 Copilot
+
+Both tests pass. Let me run the full test suite for the send_file module to make sure nothing else broke:
+
+---
+
+<sub>⏱️ 1m 29s</sub>
+
+### ✅ `bash`
+
+**Run all send_file tests**
+
+$ docker exec bugbash-de74f002 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py -x 2>&1"
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collected 32 items
+
+tests/test_send_file.py ................................                 [100%]
+
+============================== 32 passed in 0.10s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 32s</sub>
+
+### 💬 Copilot
+
+All 32 tests pass. Here's the final diff:
+
+---
+
+<sub>⏱️ 1m 33s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_claude-sonnet-4.6_xnm9gb5n/repo && git diff
+
+<details>
+<summary>19 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/utils.py b/src/werkzeug/utils.py
+index 15eb23d..a38f1fb 100644
+--- a/src/werkzeug/utils.py
++++ b/src/werkzeug/utils.py
+@@ -508,7 +508,7 @@ def send_file(
+     elif mtime is not None:
+         rv.last_modified = mtime  # type: ignore
+ 
+-    rv.cache_control.no_store = True
++    rv.cache_control.no_cache = True
+ 
+     # Flask will pass app.get_send_file_max_age, allowing its send_file
+     # wrapper to not have to deal with paths.
+@@ -517,7 +517,7 @@ def send_file(
+ 
+     if max_age is not None:
+         if max_age > 0:
+-            rv.cache_control.no_store = None
++            rv.cache_control.no_cache = None
+             rv.cache_control.public = True
+ 
+         rv.cache_control.max_age = max_age
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 39s</sub>
+
+### 💬 Copilot
+
+**Root cause**: The code was setting `Cache-Control: no-store` as the default, which tells browsers not to store the response at all — breaking conditional caching (304 responses). 
+
+**Fix**: Changed the default to `no-cache`, which allows browsers to store the response but requires revalidation on each request. This enables the conditional caching flow (browser sends `If-None-Match`/`If-Modified-Since`, server returns 304 if unchanged).
+
+**Behavior after fix**:
+- No `max_age` set → `Cache-Control: no-cache` (conditional caching / 304 responses work)
+- `max_age = 0` → `Cache-Control: no-cache, max-age=0` (store but immediately expired)
+- `max_age \> 0` → `Cache-Control: public, max-age=X` (standard caching)
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
