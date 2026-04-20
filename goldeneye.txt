@@ -1,0 +1,1427 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `f0a62a59-ff15-4c04-b68c-6f9fda66423a`  
+> - **Started:** 4/20/2026, 7:38:34 AM  
+> - **Duration:** 1m 21s  
+> - **Exported:** 4/20/2026, 7:39:56 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_e1facec9.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_e1facec9.txt.**
+
+/tmp/prompt_e1facec9.txt
+
+<details>
+<summary>49 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo  (read & edit files here)
+8. - Docker container: bugbash-a9076e35  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest dev version of Werkzeug, I noticed that files served through my application are no longer being cached by the browser at all. Previously, the browser would cache files and send conditional requests (getting 304 Not Modified back), which made page loads really fast. Now every single request re-downloads the full file, which is killing performance for my users.
+12. 
+13. I'm serving static assets and user-uploaded files. My setup is a pretty standard WSGI app behind nginx. After the upgrade I noticed my nginx access logs showed way more 200 responses where I used to see 304s. When I looked at the response headers in Chrome DevTools, I noticed the Cache-Control header changed — it used to say something like "no-cache" which still allows the browser to store a copy and revalidate, but now it seems to be telling the browser not to store anything at all.
+14. 
+15. This is a pretty big deal for us because we have users on slow connections downloading large PDF reports and image files. Before the upgrade, repeat visits would just validate the cached copy and get a 304. Now every visit triggers a full re-download.
+16. 
+17. I'm not sure what caused this — maybe a dependency update changed some default? Or maybe there was a security policy change? I saw some recent commits mentioning security improvements but I can't tell if that's related.
+18. 
+19. I'm running Python 3.10 on Ubuntu 22.04 with nginx as a reverse proxy. The issue happens both with and without nginx in front, so it's definitely coming from Werkzeug itself.
+20. 
+21. Is this an intentional change? If so, is there a way to get back the old caching behavior? My downstream consumers rely on conditional caching working properly.
+22. 
+23. ## Setup (if needed)
+24. ```bash
+25. docker exec bugbash-a9076e35 bash -c "cd /repo && pip install -e ."
+26. ```
+27. 
+28. ## Testing
+29. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo are immediately visible
+30. in the container. No sync step is needed.
+31. ```bash
+32. docker exec bugbash-a9076e35 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs"
+33. ```
+34. 
+35. ## Workflow
+36. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo.
+37.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+38. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+39. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo.
+40. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+41.    docker exec bugbash-a9076e35 bash -c "cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs"
+42. 5. **Iterate** until all tests pass.
+43. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo && git diff` to output the final patch.
+44. 
+45. IMPORTANT:
+46. - Only modify files necessary to fix the bug.
+47. - Do NOT refactor or change unrelated code.
+48. - Ensure ALL existing tests still pass.
+49.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `bash`
+
+**Check repo status**
+
+$ git --no-pager status --short && echo '---' && pwd
+
+```
+?? final_prompt.txt
+---
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed this to the file-serving cache headers and am patching the regression at the source.
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `sql`
+
+**Track fix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Track fix todo",
+  "query": "INSERT OR REPLACE INTO todos (id, title, description, status) VALUES ('fix-send-file-cache', 'Fix send_file cache regression', 'Investigate secure file cache API contract regression in Werkzeug and restore conditional caching behavior.', 'in_progress');"
+}
+```
+
+</details>
+
+```
+1 row(s) inserted. Last inserted row ID: 1.
+```
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def send_file|no_store|max_age|cache_control|conditional",
+  "path": "/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "n": true,
+  "head_limit": 300
+}
+```
+
+</details>
+
+<details>
+<summary>91 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:_TAnyCC = t.TypeVar("_TAnyCC", bound="ds.cache_control._CacheControl")
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:def parse_cache_control_header(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:    on_update: t.Callable[[ds.cache_control._CacheControl], None] | None = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:def parse_cache_control_header(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:    on_update: t.Callable[[ds.cache_control._CacheControl], None] | None = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:def parse_cache_control_header(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:    on_update: t.Callable[[ds.cache_control._CacheControl], None] | None = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:    """Convenience method for conditional requests.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:    max_age: timedelta | int | None = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:    :param max_age: should be a number of seconds, or `None` (default) if
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:    :param sync_expires: automatically set expires if max_age is defined
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:    if isinstance(max_age, timedelta):
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:        max_age = int(max_age.total_seconds())
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:    elif max_age is not None and sync_expires:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:        expires = http_date(datetime.now(tz=timezone.utc).timestamp() + max_age)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/http.py:        ("Max-Age", max_age),
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    called unconditionally on a URL, it may produce a redirect loop.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:def send_file(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    conditional: bool = True,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    max_age: None | (int | t.Callable[[str | None], int | None]) = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    :param conditional: Enable conditional and range responses based on
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    :param max_age: How long the client should cache the file, in
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:        it will be ``no-cache`` to prefer conditional caching.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:        ``max_age`` replaces Flask's ``cache_timeout`` parameter.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:        ``conditional`` is enabled and ``max_age`` is not set by
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    rv.cache_control.no_store = True
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    # Flask will pass app.get_send_file_max_age, allowing its send_file
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    if callable(max_age):
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:        max_age = max_age(path)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    if max_age is not None:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:        if max_age > 0:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:            rv.cache_control.no_store = None
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:            rv.cache_control.public = True
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:        rv.cache_control.max_age = max_age
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:        rv.expires = int(time() + max_age)  # type: ignore
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    if conditional:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:            rv = rv.make_conditional(environ, accept_ranges=True, complete_length=size)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/test.py:    max_age: int | None
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/test.py:            max_age=int(params["max-age"] or 0) if "max-age" in params else None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/test.py:        return self.max_age == 0 or (
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/middleware/lint.py:    -   non-empty conditional responses
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/http.py:    """Convenience method for conditional requests.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/exceptions.py:    The server requires this request to be conditional, typically to prevent
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/exceptions.py:    each client to include a conditional header ("If-Match" or "If-Unmodified-
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/exceptions.py:        "This request is required to be conditional; try using"
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/request.py:from ..http import parse_cache_control_header
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/request.py:    def cache_control(self) -> RequestCacheControl:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/request.py:        cache_control = self.headers.get("Cache-Control")
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/request.py:        return parse_cache_control_header(cache_control, None, RequestCacheControl)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:def cache_control_property(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:        Setting int properties such as ``max_age`` will convert the
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    no_store: bool = cache_control_property("no-store", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    max_age: int | None = cache_control_property("max-age", None, int)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    no_transform: bool = cache_control_property("no-transform", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    stale_if_error: int | None = cache_control_property("stale-if-error", None, int)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    cache_property = staticmethod(cache_control_property)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:       ``max_age`` is ``None`` if present without a value, rather
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:        Setting int properties such as ``max_age`` will convert the
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    no_cache: bool = cache_control_property("no-cache", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    max_stale: int | t.Literal[True] | None = cache_control_property(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    min_fresh: int | None = cache_control_property("min-fresh", None, int)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    only_if_cached: bool = cache_control_property("only-if-cached", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:        Setting int properties such as ``max_age`` will convert the
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    no_cache: str | t.Literal[True] | None = cache_control_property(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    public: bool = cache_control_property("public", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    private: str | t.Literal[True] | None = cache_control_property(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    must_revalidate: bool = cache_control_property("must-revalidate", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    proxy_revalidate: bool = cache_control_property("proxy-revalidate", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    s_maxage: int | None = cache_control_property("s-maxage", None, int)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    immutable: bool = cache_control_property("immutable", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    must_understand: bool = cache_control_property("must-understand", None, bool)
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py:    stale_while_revalidate: int | None = cache_control_property(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:from ..http import parse_cache_control_header
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:    from ..datastructures.cache_control import _CacheControl
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:        max_age: timedelta | int | None = None,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:        :param max_age: should be a number of seconds, or `None` (default) if
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:                max_age=max_age,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:            max_age=0,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:    def cache_control(self) -> ResponseCacheControl:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:        def on_update(cache_control: _CacheControl) -> None:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:            if not cache_control and "cache-control" in self.headers:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:            elif cache_control:
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:                self.headers["Cache-Control"] = cache_control.to_header()
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:        return parse_cache_control_header(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py:    access_control_max_age = header_property(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/__init__.py:from .cache_control import RequestCacheControl as RequestCacheControl
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/__init__.py:from .cache_control import ResponseCacheControl as ResponseCacheControl
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/wrappers/response.py:    def make_conditional(
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/wrappers/response.py:        """Make the response conditional to the request.  This method works
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/wrappers/response.py:        Returns self so that you can do ``return resp.make_conditional(req)``
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/wrappers/response.py:                                   used to make the response conditional
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "security|cache|send_file",
+  "path": "/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>73 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    ``pin_security=False``. :issue:`3075`
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   Behavior of properties on ``request.cache_control`` and
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    ``response.cache_control`` has been significantly adjusted.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    -   ``no_cache`` is a boolean for requests, it is ``True`` instead of
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   Fix ability to set some ``cache_control`` attributes to ``False``.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    -   Remove the ``invalidate_cached_property`` function. Use
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   ``cached_property`` works for classes with ``__slots__`` if a
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    corresponding ``_cache_{name}`` slot is added. :pr:`2332`
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   ``send_file`` only sets a detected ``Content-Encoding`` if
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    instead of ``None`` to be compatible with modern browser security.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   Fix type annotation for ``send_file`` ``max_age`` callable. Don't
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   ``cached_property`` is generic over its return type, properties
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   ``Response.get_json()`` no longer caches the result, and the
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    ``cache`` parameter is removed. :issue:`1698`
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   Add ``send_file`` function to generate a response that serves a
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   ``send_file`` takes ``download_name``, which is passed even if
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   ``send_file`` sets ``conditional=True`` and ``max_age=None`` by
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    default. ``Cache-Control`` is set to ``no-cache`` if ``max_age`` is
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    conditional requests instead of using a timed cache.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    ``max_age=None`` replaces Flask's ``cache_timeout=43200``.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   ``send_file`` can be called with ``etag="string"`` to set a custom
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   ``send_file`` sets the ``Content-Encoding`` header if an encoding is
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   The reloader ignores ``__pycache__`` directories again. :pr:`1945`
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    as FIPS 140. This may invalidate some caches since the ETag will be
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   ``invalidate_cached_property`` is deprecated. Use ``del obj.name``
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   Added ``utils.invalidate_cached_property()`` to invalidate cached
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    `Response.content_security_policy` data structure. :pr:`1617`
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   Add a ``response.cache_control.immutable`` flag. Keep in mind that
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   The debugger security pin is unique in containers managed by Podman.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    Flask's ``send_file()``. :issue:`1689`
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   When running the development server in Docker, the debugger security
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   Clean up ``werkzeug.security`` module, remove outdated hashlib
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:-   In :func:`~security.generate_password_hash`, PBKDF2 uses 150000
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:    -   ``cache`` has been extracted into a separate project,
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:        `cachelib <https://github.com/pallets/cachelib>`_. The version
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- ``get_multi`` on cache clients now returns lists all the time.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Fix a security issue that allows XSS on the Werkzeug debugger. See ``#1001``.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Many custom cached properties of Werkzeug's classes are now subclasses of
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Changed cache so that cache never expires if timeout is 0. This also fixes
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- New optional `has` method on caches.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Changed the error handling of and improved testsuite for the caches in
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:  ``contrib.cache``.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- ``cache.RedisCache`` now supports arbitrary ``**kwargs`` for the redis
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Make creation of the cache dir for ``FileSystemCache`` atomic (issue
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Use native strings for memcached keys to work with Python 3 client (issue
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:  ``werkzeug.contrib.cache.MemcachedCache`` (issue ``#533``).
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Fix bug in ``cache.RedisCache`` when combined with ``redis.StrictRedis``
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Fix bug in ``werkzeug.contrib.cache.SimpleCache`` with Python 3 where add/set
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:  may throw an exception when pruning old entries from the cache (pull request
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:  honor cached data.  This makes dealing with custom form data more consistent.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Ported remaining parts of :class:`~werkzeug.contrib.MemcachedCache` to
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- The :func:`werkzeug.security.generate_password_hash` and
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Added pbkdf2 support for the security module.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:  the cached property.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Fixed a bug with the redis cache for int subclasses
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Redis cache backend now supports password authentication.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Fixed an issue with the memcache not working properly.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Added support for key prefixes to the redis cache.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Memcache client now no longer uses the buggy cmemcache module and
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Redis cache now properly serializes data.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Add support for python-libmemcached to the Werkzeug cache abstraction
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Added support for pylibmc to the Werkzeug cache abstraction layer.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Support for redis as cache backend.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- Added :func:`werkzeug.security.safe_join`.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- `cached_property.writeable` has been deprecated.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:  configurable cache timeout.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- `werkzeug.contrib.cache.Memcached` accepts now objects that
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:  implement the memcache.Client interface as alternative to a list of
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:  There is also now a `GAEMemcachedCache` that connects to the Google
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:  appengine cache.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- `CacheControl.no_cache` and `CacheControl.private` behavior changed to
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- fixed a security problem with `werkzeug.contrib.SecureCookie`.
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst:- renamed `lazy_property` to `cached_property`.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py (lines 300-520)
+
+<details>
+<summary>221 lines</summary>
+
+```
+300.     The behavior is undefined if the path ends with a slash already. If
+301.     called unconditionally on a URL, it may produce a redirect loop.
+302. 
+303.     :param environ: Use the path and query from this WSGI environment
+304.         to produce the redirect URL.
+305.     :param code: the status code for the redirect.
+306. 
+307.     .. versionchanged:: 2.1
+308.         Produce a relative URL that only modifies the last segment.
+309.         Relevant when the current path has multiple segments.
+310. 
+311.     .. versionchanged:: 2.1
+312.         The default status code is 308 instead of 301. This preserves
+313.         the request method and body.
+314.     """
+315.     tail = environ["PATH_INFO"].rpartition("/")[2]
+316. 
+317.     if not tail:
+318.         new_path = "./"
+319.     else:
+320.         new_path = f"{tail}/"
+321. 
+322.     query_string = environ.get("QUERY_STRING")
+323. 
+324.     if query_string:
+325.         new_path = f"{new_path}?{query_string}"
+326. 
+327.     return redirect(new_path, code)
+328. 
+329. 
+330. def send_file(
+331.     path_or_file: os.PathLike[str] | str | t.IO[bytes],
+332.     environ: WSGIEnvironment,
+333.     mimetype: str | None = None,
+334.     as_attachment: bool = False,
+335.     download_name: str | None = None,
+336.     conditional: bool = True,
+337.     etag: bool | str = True,
+338.     last_modified: datetime | int | float | None = None,
+339.     max_age: None | (int | t.Callable[[str | None], int | None]) = None,
+340.     use_x_sendfile: bool = False,
+341.     response_class: type[Response] | None = None,
+342.     _root_path: os.PathLike[str] | str | None = None,
+343. ) -> Response:
+344.     """Send the contents of a file to the client.
+345. 
+346.     The first argument can be a file path or a file-like object. Paths
+347.     are preferred in most cases because Werkzeug can manage the file and
+348.     get extra information from the path. Passing a file-like object
+349.     requires that the file is opened in binary mode, and is mostly
+350.     useful when building a file in memory with :class:`io.BytesIO`.
+351. 
+352.     Never pass file paths provided by a user. The path is assumed to be
+353.     trusted, so a user could craft a path to access a file you didn't
+354.     intend. Use :func:`send_from_directory` to safely serve user-provided paths.
+355. 
+356.     If the WSGI server sets a ``file_wrapper`` in ``environ``, it is
+357.     used, otherwise Werkzeug's built-in wrapper is used. Alternatively,
+358.     if the HTTP server supports ``X-Sendfile``, ``use_x_sendfile=True``
+359.     will tell the server to send the given path, which is much more
+360.     efficient than reading it in Python.
+361. 
+362.     :param path_or_file: The path to the file to send, relative to the
+363.         current working directory if a relative path is given.
+364.         Alternatively, a file-like object opened in binary mode. Make
+365.         sure the file pointer is seeked to the start of the data.
+366.     :param environ: The WSGI environ for the current request.
+367.     :param mimetype: The MIME type to send for the file. If not
+368.         provided, it will try to detect it from the file name.
+369.     :param as_attachment: Indicate to a browser that it should offer to
+370.         save the file instead of displaying it.
+371.     :param download_name: The default name browsers will use when saving
+372.         the file. Defaults to the passed file name.
+373.     :param conditional: Enable conditional and range responses based on
+374.         request headers. Requires passing a file path and ``environ``.
+375.     :param etag: Calculate an ETag for the file, which requires passing
+376.         a file path. Can also be a string to use instead.
+377.     :param last_modified: The last modified time to send for the file,
+378.         in seconds. If not provided, it will try to detect it from the
+379.         file path.
+380.     :param max_age: How long the client should cache the file, in
+381.         seconds. If set, ``Cache-Control`` will be ``public``, otherwise
+382.         it will be ``no-cache`` to prefer conditional caching.
+383.     :param use_x_sendfile: Set the ``X-Sendfile`` header to let the
+384.         server to efficiently send the file. Requires support from the
+385.         HTTP server. Requires passing a file path.
+386.     :param response_class: Build the response using this class. Defaults
+387.         to :class:`~werkzeug.wrappers.Response`.
+388.     :param _root_path: Do not use. For internal use only. Use
+389.         :func:`send_from_directory` to safely send files under a path.
+390. 
+391.     .. versionchanged:: 2.0.2
+392.         ``send_file`` only sets a detected ``Content-Encoding`` if
+393.         ``as_attachment`` is disabled.
+394. 
+395.     .. versionadded:: 2.0
+396.         Adapted from Flask's implementation.
+397. 
+398.     .. versionchanged:: 2.0
+399.         ``download_name`` replaces Flask's ``attachment_filename``
+400.          parameter. If ``as_attachment=False``, it is passed with
+401.          ``Content-Disposition: inline`` instead.
+402. 
+403.     .. versionchanged:: 2.0
+404.         ``max_age`` replaces Flask's ``cache_timeout`` parameter.
+405.         ``conditional`` is enabled and ``max_age`` is not set by
+406.         default.
+407. 
+408.     .. versionchanged:: 2.0
+409.         ``etag`` replaces Flask's ``add_etags`` parameter. It can be a
+410.         string to use instead of generating one.
+411. 
+412.     .. versionchanged:: 2.0
+413.         If an encoding is returned when guessing ``mimetype`` from
+414.         ``download_name``, set the ``Content-Encoding`` header.
+415.     """
+416.     if response_class is None:
+417.         from .wrappers import Response
+418. 
+419.         response_class = Response
+420. 
+421.     path: str | None = None
+422.     file: t.IO[bytes] | None = None
+423.     size: int | None = None
+424.     mtime: float | None = None
+425.     headers = Headers()
+426. 
+427.     if isinstance(path_or_file, (os.PathLike, str)) or hasattr(
+428.         path_or_file, "__fspath__"
+429.     ):
+430.         path_or_file = t.cast("os.PathLike[str] | str", path_or_file)
+431. 
+432.         # Flask will pass app.root_path, allowing its send_file wrapper
+433.         # to not have to deal with paths.
+434.         if _root_path is not None:
+435.             path = os.path.join(_root_path, path_or_file)
+436.         else:
+437.             path = os.path.abspath(path_or_file)
+438. 
+439.         stat = os.stat(path)
+440.         size = stat.st_size
+441.         mtime = stat.st_mtime
+442.     else:
+443.         file = path_or_file
+444. 
+445.     if download_name is None and path is not None:
+446.         download_name = os.path.basename(path)
+447. 
+448.     if mimetype is None:
+449.         if download_name is None:
+450.             raise TypeError(
+451.                 "Unable to detect the MIME type because a file name is"
+452.                 " not available. Either set 'download_name', pass a"
+453.                 " path instead of a file, or set 'mimetype'."
+454.             )
+455. 
+456.         mimetype, encoding = mimetypes.guess_type(download_name)
+457. 
+458.         if mimetype is None:
+459.             mimetype = "application/octet-stream"
+460. 
+461.         # Don't send encoding for attachments, it causes browsers to
+462.         # save decompress tar.gz files.
+463.         if encoding is not None and not as_attachment:
+464.             headers.set("Content-Encoding", encoding)
+465. 
+466.     if download_name is not None:
+467.         try:
+468.             download_name.encode("ascii")
+469.         except UnicodeEncodeError:
+470.             simple = unicodedata.normalize("NFKD", download_name)
+471.             simple = simple.encode("ascii", "ignore").decode("ascii")
+472.             # safe = RFC 5987 attr-char
+473.             quoted = quote(download_name, safe="!#$&+-.^_`|~")
+474.             names = {"filename": simple, "filename*": f"UTF-8''{quoted}"}
+475.         else:
+476.             names = {"filename": download_name}
+477. 
+478.         value = "attachment" if as_attachment else "inline"
+479.         headers.set("Content-Disposition", value, **names)
+480.     elif as_attachment:
+481.         raise TypeError(
+482.             "No name provided for attachment. Either set"
+483.             " 'download_name' or pass a path instead of a file."
+484.         )
+485. 
+486.     if use_x_sendfile and path is not None:
+487.         headers["X-Sendfile"] = path
+488.         data = None
+489.     else:
+490.         if file is None:
+491.             file = open(path, "rb")  # type: ignore
+492.         elif isinstance(file, io.BytesIO):
+493.             size = file.getbuffer().nbytes
+494.         elif isinstance(file, io.TextIOBase):
+495.             raise ValueError("Files must be opened in binary mode or use BytesIO.")
+496. 
+497.         data = wrap_file(environ, file)
+498. 
+499.     rv = response_class(
+500.         data, mimetype=mimetype, headers=headers, direct_passthrough=True
+501.     )
+502. 
+503.     if size is not None:
+504.         rv.content_length = size
+505. 
+506.     if last_modified is not None:
+507.         rv.last_modified = last_modified  # type: ignore
+508.     elif mtime is not None:
+509.         rv.last_modified = mtime  # type: ignore
+510. 
+511.     rv.cache_control.no_store = True
+512. 
+513.     # Flask will pass app.get_send_file_max_age, allowing its send_file
+514.     # wrapper to not have to deal with paths.
+515.     if callable(max_age):
+516.         max_age = max_age(path)
+517. 
+518.     if max_age is not None:
+519.         if max_age > 0:
+520.             rv.cache_control.no_store = None
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/datastructures/cache_control.py (lines 1-240)
+
+<details>
+<summary>240 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import collections.abc as cabc
+4. import typing as t
+5. from inspect import cleandoc
+6. 
+7. from .mixins import ImmutableDictMixin
+8. from .structures import CallbackDict
+9. 
+10. 
+11. def cache_control_property(
+12.     key: str, empty: t.Any, type: type[t.Any] | None, *, doc: str | None = None
+13. ) -> t.Any:
+14.     """Return a new property object for a cache header. Useful if you
+15.     want to add support for a cache extension in a subclass.
+16. 
+17.     :param key: The attribute name present in the parsed cache-control header dict.
+18.     :param empty: The value to use if the key is present without a value.
+19.     :param type: The type to convert the string value to instead of a string. If
+20.         conversion raises a ``ValueError``, the returned value is ``None``.
+21.     :param doc: The docstring for the property. If not given, it is generated
+22.         based on the other params.
+23. 
+24.     .. versionchanged:: 3.1
+25.         Added the ``doc`` param.
+26. 
+27.     .. versionchanged:: 2.0
+28.         Renamed from ``cache_property``.
+29.     """
+30.     if doc is None:
+31.         parts = [f"The ``{key}`` attribute."]
+32. 
+33.         if type is bool:
+34.             parts.append("A ``bool``, either present or not.")
+35.         else:
+36.             if type is None:
+37.                 parts.append("A ``str``,")
+38.             else:
+39.                 parts.append(f"A ``{type.__name__}``,")
+40. 
+41.             if empty is not None:
+42.                 parts.append(f"``{empty!r}`` if present with no value,")
+43. 
+44.             parts.append("or ``None`` if not present.")
+45. 
+46.         doc = " ".join(parts)
+47. 
+48.     return property(
+49.         lambda x: x._get_cache_value(key, empty, type),
+50.         lambda x, v: x._set_cache_value(key, v, type),
+51.         lambda x: x._del_cache_value(key),
+52.         doc=cleandoc(doc),
+53.     )
+54. 
+55. 
+56. class _CacheControl(CallbackDict[str, str | None]):
+57.     """Subclass of a dict that stores values for a Cache-Control header.  It
+58.     has accessors for all the cache-control directives specified in RFC 2616.
+59.     The class does not differentiate between request and response directives.
+60. 
+61.     Because the cache-control directives in the HTTP header use dashes the
+62.     python descriptors use underscores for that.
+63. 
+64.     To get a header of the :class:`CacheControl` object again you can convert
+65.     the object into a string or call the :meth:`to_header` method.  If you plan
+66.     to subclass it and add your own items have a look at the sourcecode for
+67.     that class.
+68. 
+69.     .. versionchanged:: 3.1
+70.         Dict values are always ``str | None``. Setting properties will
+71.         convert the value to a string. Setting a non-bool property to
+72.         ``False`` is equivalent to setting it to ``None``. Getting typed
+73.         properties will return ``None`` if conversion raises
+74.         ``ValueError``, rather than the string.
+75. 
+76.     .. versionchanged:: 2.1
+77.         Setting int properties such as ``max_age`` will convert the
+78.         value to an int.
+79. 
+80.     .. versionchanged:: 0.4
+81.        Setting ``no_cache`` or ``private`` to ``True`` will set the
+82.        implicit value ``"*"``.
+83.     """
+84. 
+85.     no_store: bool = cache_control_property("no-store", None, bool)
+86.     max_age: int | None = cache_control_property("max-age", None, int)
+87.     no_transform: bool = cache_control_property("no-transform", None, bool)
+88.     stale_if_error: int | None = cache_control_property("stale-if-error", None, int)
+89. 
+90.     def __init__(
+91.         self,
+92.         values: cabc.Mapping[str, t.Any] | cabc.Iterable[tuple[str, t.Any]] | None = (),
+93.         on_update: cabc.Callable[[_CacheControl], None] | None = None,
+94.     ):
+95.         super().__init__(values, on_update)
+96.         self.provided = values is not None
+97. 
+98.     def _get_cache_value(
+99.         self, key: str, empty: t.Any, type: type[t.Any] | None
+100.     ) -> t.Any:
+101.         """Used internally by the accessor properties."""
+102.         if type is bool:
+103.             return key in self
+104. 
+105.         if key not in self:
+106.             return None
+107. 
+108.         if (value := self[key]) is None:
+109.             return empty
+110. 
+111.         if type is not None:
+112.             try:
+113.                 value = type(value)
+114.             except ValueError:
+115.                 return None
+116. 
+117.         return value
+118. 
+119.     def _set_cache_value(
+120.         self, key: str, value: t.Any, type: type[t.Any] | None
+121.     ) -> None:
+122.         """Used internally by the accessor properties."""
+123.         if type is bool:
+124.             if value:
+125.                 self[key] = None
+126.             else:
+127.                 self.pop(key, None)
+128.         elif value is None or value is False:
+129.             self.pop(key, None)
+130.         elif value is True:
+131.             self[key] = None
+132.         else:
+133.             if type is not None:
+134.                 value = type(value)
+135. 
+136.             self[key] = str(value)
+137. 
+138.     def _del_cache_value(self, key: str) -> None:
+139.         """Used internally by the accessor properties."""
+140.         if key in self:
+141.             del self[key]
+142. 
+143.     def to_header(self) -> str:
+144.         """Convert the stored values into a cache control header."""
+145.         return http.dump_header(self)
+146. 
+147.     def __str__(self) -> str:
+148.         return self.to_header()
+149. 
+150.     def __repr__(self) -> str:
+151.         kv_str = " ".join(f"{k}={v!r}" for k, v in sorted(self.items()))
+152.         return f"<{type(self).__name__} {kv_str}>"
+153. 
+154.     cache_property = staticmethod(cache_control_property)
+155. 
+156. 
+157. class RequestCacheControl(ImmutableDictMixin[str, str | None], _CacheControl):  # type: ignore[misc]
+158.     """A cache control for requests.  This is immutable and gives access
+159.     to all the request-relevant cache control headers.
+160. 
+161.     To get a header of the :class:`RequestCacheControl` object again you can
+162.     convert the object into a string or call the :meth:`to_header` method.  If
+163.     you plan to subclass it and add your own items have a look at the sourcecode
+164.     for that class.
+165. 
+166.     .. versionchanged:: 3.1
+167.         Dict values are always ``str | None``. Setting properties will
+168.         convert the value to a string. Setting a non-bool property to
+169.         ``False`` is equivalent to setting it to ``None``. Getting typed
+170.         properties will return ``None`` if conversion raises
+171.         ``ValueError``, rather than the string.
+172. 
+173.     .. versionchanged:: 3.1
+174.        ``max_age`` is ``None`` if present without a value, rather
+175.        than ``-1``.
+176. 
+177.     .. versionchanged:: 3.1
+178.         ``no_cache`` is a boolean, it is ``True`` instead of ``"*"``
+179.         when present.
+180. 
+181.     .. versionchanged:: 3.1
+182.         ``max_stale`` is ``True`` if present without a value, rather
+183.         than ``"*"``.
+184. 
+185.     .. versionchanged:: 3.1
+186.        ``no_transform`` is a boolean. Previously it was mistakenly
+187.        always ``None``.
+188. 
+189.     .. versionchanged:: 3.1
+190.        ``min_fresh`` is ``None`` if present without a value, rather
+191.        than ``"*"``.
+192. 
+193.     .. versionchanged:: 2.1
+194.         Setting int properties such as ``max_age`` will convert the
+195.         value to an int.
+196. 
+197.     .. versionadded:: 0.5
+198.         Response-only properties are not present on this request class.
+199.     """
+200. 
+201.     no_cache: bool = cache_control_property("no-cache", None, bool)
+202.     max_stale: int | t.Literal[True] | None = cache_control_property(
+203.         "max-stale",
+204.         True,
+205.         int,
+206.     )
+207.     min_fresh: int | None = cache_control_property("min-fresh", None, int)
+208.     only_if_cached: bool = cache_control_property("only-if-cached", None, bool)
+209. 
+210. 
+211. class ResponseCacheControl(_CacheControl):
+212.     """A cache control for responses.  Unlike :class:`RequestCacheControl`
+213.     this is mutable and gives access to response-relevant cache control
+214.     headers.
+215. 
+216.     To get a header of the :class:`ResponseCacheControl` object again you can
+217.     convert the object into a string or call the :meth:`to_header` method.  If
+218.     you plan to subclass it and add your own items have a look at the sourcecode
+219.     for that class.
+220. 
+221.     .. versionchanged:: 3.1
+222.         Dict values are always ``str | None``. Setting properties will
+223.         convert the value to a string. Setting a non-bool property to
+224.         ``False`` is equivalent to setting it to ``None``. Getting typed
+225.         properties will return ``None`` if conversion raises
+226.         ``ValueError``, rather than the string.
+227. 
+228.     .. versionchanged:: 3.1
+229.         ``no_cache`` is ``True`` if present without a value, rather than
+230.         ``"*"``.
+231. 
+232.     .. versionchanged:: 3.1
+233.         ``private`` is ``True`` if present without a value, rather than
+234.         ``"*"``.
+235. 
+236.     .. versionchanged:: 3.1
+237.        ``no_transform`` is a boolean. Previously it was mistakenly
+238.        always ``None``.
+239. 
+240.     .. versionchanged:: 3.1
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/sansio/response.py (lines 430-530)
+
+<details>
+<summary>101 lines</summary>
+
+```
+430.         http_date,
+431.         doc="""The Date general-header field represents the date and
+432.         time at which the message was originated, having the same
+433.         semantics as orig-date in RFC 822.
+434. 
+435.         .. versionchanged:: 2.0
+436.             The datetime object is timezone-aware.
+437.         """,
+438.     )
+439.     expires = header_property(
+440.         "Expires",
+441.         None,
+442.         parse_date,
+443.         http_date,
+444.         doc="""The Expires entity-header field gives the date/time after
+445.         which the response is considered stale. A stale cache entry may
+446.         not normally be returned by a cache.
+447. 
+448.         .. versionchanged:: 2.0
+449.             The datetime object is timezone-aware.
+450.         """,
+451.     )
+452.     last_modified = header_property(
+453.         "Last-Modified",
+454.         None,
+455.         parse_date,
+456.         http_date,
+457.         doc="""The Last-Modified entity-header field indicates the date
+458.         and time at which the origin server believes the variant was
+459.         last modified.
+460. 
+461.         .. versionchanged:: 2.0
+462.             The datetime object is timezone-aware.
+463.         """,
+464.     )
+465. 
+466.     @property
+467.     def retry_after(self) -> datetime | None:
+468.         """The Retry-After response-header field can be used with a
+469.         503 (Service Unavailable) response to indicate how long the
+470.         service is expected to be unavailable to the requesting client.
+471. 
+472.         Time in seconds until expiration or date.
+473. 
+474.         .. versionchanged:: 2.0
+475.             The datetime object is timezone-aware.
+476.         """
+477.         value = self.headers.get("retry-after")
+478.         if value is None:
+479.             return None
+480. 
+481.         try:
+482.             seconds = int(value)
+483.         except ValueError:
+484.             return parse_date(value)
+485. 
+486.         return datetime.now(timezone.utc) + timedelta(seconds=seconds)
+487. 
+488.     @retry_after.setter
+489.     def retry_after(self, value: datetime | int | str | None) -> None:
+490.         if value is None:
+491.             if "retry-after" in self.headers:
+492.                 del self.headers["retry-after"]
+493.             return
+494.         elif isinstance(value, datetime):
+495.             value = http_date(value)
+496.         else:
+497.             value = str(value)
+498.         self.headers["Retry-After"] = value
+499. 
+500.     vary = _set_property(
+501.         "Vary",
+502.         doc="""The Vary field value indicates the set of request-header
+503.         fields that fully determines, while the response is fresh,
+504.         whether a cache is permitted to use the response to reply to a
+505.         subsequent request without revalidation.""",
+506.     )
+507.     content_language = _set_property(
+508.         "Content-Language",
+509.         doc="""The Content-Language entity-header field describes the
+510.         natural language(s) of the intended audience for the enclosed
+511.         entity. Note that this might not be equivalent to all the
+512.         languages used within the entity-body.""",
+513.     )
+514.     allow = _set_property(
+515.         "Allow",
+516.         doc="""The Allow entity-header field lists the set of methods
+517.         supported by the resource identified by the Request-URI. The
+518.         purpose of this field is strictly to inform the recipient of
+519.         valid methods associated with the resource. An Allow header
+520.         field MUST be present in a 405 (Method Not Allowed)
+521.         response.""",
+522.     )
+523. 
+524.     # ETag
+525. 
+526.     @property
+527.     def cache_control(self) -> ResponseCacheControl:
+528.         """The Cache-Control general-header field is used to specify
+529.         directives that MUST be obeyed by all caching mechanisms along the
+530.         request/response chain.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py (lines 518-580)
+
+<details>
+<summary>63 lines</summary>
+
+```
+518.     if max_age is not None:
+519.         if max_age > 0:
+520.             rv.cache_control.no_store = None
+521.             rv.cache_control.public = True
+522. 
+523.         rv.cache_control.max_age = max_age
+524.         rv.expires = int(time() + max_age)  # type: ignore
+525. 
+526.     if isinstance(etag, str):
+527.         rv.set_etag(etag)
+528.     elif etag and path is not None:
+529.         check = adler32(path.encode()) & 0xFFFFFFFF
+530.         rv.set_etag(f"{mtime}-{size}-{check}")
+531. 
+532.     if conditional:
+533.         try:
+534.             rv = rv.make_conditional(environ, accept_ranges=True, complete_length=size)
+535.         except RequestedRangeNotSatisfiable:
+536.             if file is not None:
+537.                 file.close()
+538. 
+539.             raise
+540. 
+541.         # Some x-sendfile implementations incorrectly ignore the 304
+542.         # status code and send the file anyway.
+543.         if rv.status_code == 304:
+544.             rv.headers.pop("x-sendfile", None)
+545. 
+546.     return rv
+547. 
+548. 
+549. def send_from_directory(
+550.     directory: os.PathLike[str] | str,
+551.     path: os.PathLike[str] | str,
+552.     environ: WSGIEnvironment,
+553.     **kwargs: t.Any,
+554. ) -> Response:
+555.     """Send a file from within a directory using :func:`send_file`.
+556. 
+557.     This is a secure way to serve files from a folder, such as static
+558.     files or uploads. Uses :func:`~werkzeug.security.safe_join` to
+559.     ensure the path coming from the client is not maliciously crafted to
+560.     point outside the specified directory.
+561. 
+562.     If the final path does not point to an existing regular file,
+563.     returns a 404 :exc:`~werkzeug.exceptions.NotFound` error.
+564. 
+565.     :param directory: The directory that ``path`` must be located under. This *must not*
+566.         be a value provided by the client, otherwise it becomes insecure.
+567.     :param path: The path to the file to send, relative to ``directory``. This is the
+568.         part of the path provided by the client, which is checked for security.
+569.     :param environ: The WSGI environ for the current request.
+570.     :param kwargs: Arguments to pass to :func:`send_file`.
+571. 
+572.     .. versionadded:: 2.0
+573.         Adapted from Flask's implementation.
+574.     """
+575.     path_str = safe_join(os.fspath(directory), os.fspath(path))
+576. 
+577.     if path_str is None:
+578.         raise NotFound()
+579. 
+580.     # Flask will pass app.root_path, allowing its send_from_directory
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "no_store = True|no_cache = True",
+  "path": "/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src",
+  "output_mode": "content",
+  "n": true
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py:    rv.cache_control.no_store = True
+```
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+I found the regression: `send_file` is marking responses as **`no-store`** by default, which disables browser caching entirely instead of enabling revalidation.
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst.**
+
+/tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/CHANGES.rst (lines 1-120)
+
+<details>
+<summary>120 lines</summary>
+
+```
+1. .. currentmodule:: werkzeug
+2. 
+3. Version 3.2.0
+4. -------------
+5. 
+6. -   Drop support for Python 3.9. :pr:`3098`
+7. -   Remove previous deprecated code: :pr:`3099`
+8. 
+9.     -   ``OrderedMultiDict`` and ``ImmutableOrderedMultiDict are removed.
+10.         The base ``MultiDict`` already retains order.
+11. 
+12. -   Minimum required version of MarkupSafe is 3.0.3.
+13. -   Minimum supported version of Watchdog is 6.0.
+14. -   The CSP ``prefetch_src``, ``navigate_to``, and ``plugin_types`` properties
+15.     are deprecated. Their corresponding directives have been deprecated or
+16.     removed from the spec. :pr:`3114`
+17. -   ``HTTP_STATUS_CODES`` is deprecated. Use Python's built-in
+18.     ``http.HTTPStatus`` instead. Reason phrases use the more common title case
+19.     rather than upper case. :pr:`3139`
+20. -   The ``content_md5`` header property on ``Request`` and ``Response`` is
+21.     deprecated. The header has not been used for a long time. :pr:`3158`
+22. -   ``redirect`` returns a ``303`` status code by default instead of ``302``.
+23.     This tells the client to always switch to ``GET``, rather than only
+24.     switching ``POST`` to ``GET``. This preserves the current behavior of
+25.     ``GET`` and ``POST`` redirects, and is also correct for frontend libraries
+26.     such as HTMX. :pr:`3092`
+27. -   The test client clears more request body information when a redirect
+28.     switches to ``GET``. :pr:`3092`
+29. -   The test client only switches ``301`` and ``302`` redirects to ``GET`` if
+30.     the request was ``POST``. :pr:`3092`
+31. -   The test client does not handle ``305`` as a redirect, as it is no longer
+32.     part of the HTTP spec. :pr:`3092`
+33. -   ``EnvironBuilder.close`` closes all open files in ``files`` rather than only
+34.     the first for each key. :pr:`3092`
+35. -   ``EnvironBuilder`` can be used as a ``with`` context manager. :pr:`3101`
+36. -   ``EnvironBuilder.files.add_file`` will detect the filename when passing an
+37.     IO object. :pr:`3101`
+38. -   Added the ``EnvironBuilder.files.close`` method to close all files.
+39.     ``EnvironBuilder.files.clear`` will call ``close``. :pr:`3101`
+40. -   ``Map`` takes a ``subdomain_matching`` parameter to disable subdomain
+41.     matching. In ``bind_to_environ``, the ``server_name`` parameter is not used
+42.     if ``host_matching`` is enabled. If ``default_subdomain`` is set, it is used
+43.     if a subdomain could not be determined. :issue:`3005`
+44. -   If a request object is passed to ``Map.bind_to_environ``, the host is
+45.     validated against ``request.trusted_hosts``. An invalid host will raise a
+46.     400 error. :issue:`3007`
+47. -   Watchdog reloader is more efficient at ignoring events. :issue:`3090`
+48. -   If multipart parsing fails after some files have already been parsed, they
+49.     are closed to prevent a ``ResourceWarning``. :pr:`3101`
+50. -   ``SpooledTemporaryFile`` is always used for multipart file parsing.
+51.     :pr:`3101`
+52. -   Raise a ``DuplicateRuleError`` when attempting to add a rule to a map with
+53.     an equal rule. :issue:`3037`
+54. -   Add ``Request.sec_fetch_site``, ``sec_fetch_mode``, ``sec_fetch_user``, and
+55.     ``sec_fetch_dest`` header properties. :pr:`3082`
+56. -   ``Response.make_conditional`` sets the ``Accept-Ranges`` header even if it
+57.     is not a satisfiable range request. :issue:`3108`
+58. -   ``Request.host``, ``get_host``, and ``host_is_trusted`` validate the
+59.     characters of the value. An empty value is no longer allowed. A Unix socket
+60.     server address is ignored. The ``trusted_list`` argument to
+61.     ``host_is_trusted`` is optional. :pr:`3113`
+62. -   Added properties for the ``required_trusted_types_for``, ``trusted_types``,
+63.     and ``upgrade_insecure_requests`` CSP directives. :pr:`3114`
+64. -   The development server does not send an extra ``100 Continue`` response, as
+65.     Python's base server already sends it. :issue:`3138`
+66. 
+67. 
+68. Version 3.1.8
+69. -------------
+70. 
+71. Released 2026-04-02
+72. 
+73. -   ``Request.host`` and ``get_host`` return the empty string if the header is
+74.     missing or has invalid characters. :issue:`3142`
+75. 
+76. 
+77. Version 3.1.7
+78. -------------
+79. 
+80. Released 2026-03-23
+81. 
+82. -   ``parse_list_header`` preserves partially quoted items, discards empty
+83.     items, and returns empty for unclosed quoted values. :pr:`3128`
+84. -   ``WWWAuthenticate.to_header`` does not produce a trailing space when there
+85.     are no parameters. :issue:`3127`
+86. -   ``Transfer-Encoding`` is parsed as a set. :pr:`3134`
+87. -   ``Request.host``, ``get_host``, and ``host_is_trusted`` validate the
+88.     characters of the value. An empty value is no longer allowed. A Unix socket
+89.     server address is ignored. The ``trusted_list`` argument to
+90.     ``host_is_trusted`` is optional. :pr:`3113`
+91. -   Fix multipart form parser handling of newline at boundary. :issue:`3088`
+92. -   ``Response.make_conditional`` sets the ``Accept-Ranges`` header even if it
+93.     is not a satisfiable range request. :issue:`3108`
+94. -   ``merge_slashes`` merges any number of consecutive slashes. :issue:`3121`
+95. 
+96. 
+97. Version 3.1.6
+98. -------------
+99. 
+100. Released 2026-02-19
+101. 
+102. -   ``safe_join`` on Windows does not allow special devices names in
+103.     multi-segment paths. :ghsa:`29vq-49wr-vm6x`
+104. -   ``Response.make_conditional`` sets the ``Accept-Ranges`` header even if it
+105.     is not a satisfiable range request. :issue:`3108`
+106. 
+107. 
+108. Version 3.1.5
+109. -------------
+110. 
+111. Released 2026-01-08
+112. 
+113. -   ``safe_join`` on Windows does not allow more special device names, regardless
+114.     of extension or surrounding spaces. :ghsa:`87hc-h4r5-73f7`
+115. -   The multipart form parser handles a ``\r\n`` sequence at a chunk boundary.
+116.     This fixes the previous attempt, which caused incorrect content lengths.
+117.     :issue:`3065` :issue:`3077`
+118. -   Fix ``AttributeError`` when initializing ``DebuggedApplication`` with
+119.     ``pin_security=False``. :issue:`3075`
+120.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `bash`
+
+**Run targeted tests**
+
+$ docker exec bugbash-a9076e35 bash -lc 'cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs'
+
+<details>
+<summary>22 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_send_file.py::test_max_age[0-False] FAILED
+
+=================================== FAILURES ===================================
+____________________________ test_max_age[0-False] _____________________________
+
+value = 0, public = False
+
+    @pytest.mark.parametrize(("value", "public"), [(0, False), (60, True)])
+    def test_max_age(value, public):
+        with send_file(txt_path, environ, max_age=value) as rv:
+>           assert ("no-cache" in rv.headers["Cache-Control"]) != public
+E           AssertionError: assert ('no-cache' in 'no-store, max-age=0') != False
+
+tests/test_send_file.py:140: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_send_file.py::test_max_age[0-False] - AssertionError: asser...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.18s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py\n@@\n-    rv.cache_control.no_store = True\n+    rv.cache_control.no_cache = True\n@@\n         if max_age > 0:\n-            rv.cache_control.no_store = None\n+            rv.cache_control.no_cache = None\n             rv.cache_control.public = True\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo/src/werkzeug/utils.py
+```
+
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m running the send-file coverage now to make sure the cache behavior is back to normal.
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### ✅ `bash`
+
+**Validate send_file tests**
+
+$ docker exec bugbash-a9076e35 bash -lc 'cd /repo && python3 -m pytest tests/test_send_file.py::test_max_age[0-False] tests/test_send_file.py::test_no_cache_conditional_default -xvs && python3 -m pytest tests/test_send_file.py -q'
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_send_file.py::test_max_age[0-False] PASSED
+tests/test_send_file.py::test_no_cache_conditional_default PASSED
+
+============================== 2 passed in 0.05s ===============================
+................................                                         [100%]
+32 passed in 0.08s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `sql`
+
+**Mark todo done**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Mark todo done",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'fix-send-file-cache';"
+}
+```
+
+</details>
+
+```
+1 row(s) updated.
+```
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-werkzeug-secure_file_cache-api_contract-c00471cb_goldeneye_pp7rs_a6/repo && git --no-pager diff -- src/werkzeug/utils.py
+
+<details>
+<summary>19 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/utils.py b/src/werkzeug/utils.py
+index 15eb23d..a38f1fb 100644
+--- a/src/werkzeug/utils.py
++++ b/src/werkzeug/utils.py
+@@ -508,7 +508,7 @@ def send_file(
+     elif mtime is not None:
+         rv.last_modified = mtime  # type: ignore
+ 
+-    rv.cache_control.no_store = True
++    rv.cache_control.no_cache = True
+ 
+     # Flask will pass app.get_send_file_max_age, allowing its send_file
+     # wrapper to not have to deal with paths.
+@@ -517,7 +517,7 @@ def send_file(
+ 
+     if max_age is not None:
+         if max_age > 0:
+-            rv.cache_control.no_store = None
++            rv.cache_control.no_cache = None
+             rv.cache_control.public = True
+ 
+         rv.cache_control.max_age = max_age
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 21s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `src/werkzeug/utils.py`: `send_file()` now defaults back to **`Cache-Control: no-cache`** instead of **`no-store`**, and it clears that directive when a positive `max_age` is set.
+
+That restores the intended browser behavior: files can be cached locally and revalidated with conditional requests, so repeat loads get `304 Not Modified` instead of full re-downloads.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

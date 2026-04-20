@@ -508,7 +508,7 @@ def send_file(
     elif mtime is not None:
         rv.last_modified = mtime  # type: ignore
 
-    rv.cache_control.no_store = True
+    rv.cache_control.no_cache = True
 
     # Flask will pass app.get_send_file_max_age, allowing its send_file
     # wrapper to not have to deal with paths.
@@ -517,7 +517,7 @@ def send_file(
 
     if max_age is not None:
         if max_age > 0:
-            rv.cache_control.no_store = None
+            rv.cache_control.no_cache = None
             rv.cache_control.public = True
 
         rv.cache_control.max_age = max_age
